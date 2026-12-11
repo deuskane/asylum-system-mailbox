@@ -287,7 +287,7 @@ Checks counted as the `=> OK` lines of the log, FIFO depths 4/4/4/4, blocking ac
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `sbi_mailbox` | HDL fileset + CSR generation (not a simulation) |
-| `sim_mailbox_4_4` | `tb_mailbox` | Reference configuration (FIFO depths 4/4/4/4, blocking accesses): build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
+| `_sim_mailbox_4_4` | `tb_mailbox` | Reference configuration (FIFO depths 4/4/4/4, blocking accesses): build and elaboration only (`TESTS_LIST` empty, no check), base of the scenario targets and of the list runs |
 | `sim_mailbox_4_4_<name>` | `tb_mailbox` | One target per scenario: `sim_mailbox_4_4_reset_values`, `_fill`, `_write_read`, `_random`, `_independent`, `_status_write`, `_async_reset` (398 checks in all) |
 | `sim_mailbox_depth0` | `tb_mailbox` | FIFO0 TX 0 / RX 4, FIFO1 TX 2 / RX 0 (one FIFO removed per channel), every scenario (340 checks) |
 | `sim_mailbox_2_8` | `tb_mailbox` | FIFO0 TX 2 / RX 2, FIFO1 TX 8 / RX 2, every scenario (384 checks) |
@@ -298,9 +298,9 @@ Checks counted as the `=> OK` lines of the log, FIFO depths 4/4/4/4, blocking ac
 | `lint_ghdl_synth_<config>` | `asylum.sbi_mailbox_wrapper` | `ghdl --synth` check (no latch, synthesizable) for 4 FIFO depth configurations: `default` (4/4/4/4), `depth0` (0/4/2/0), `depth2_8` (2/2/8/2), `depth1` (1/1/1/0) |
 | `syn_<config>` | `asylum.sbi_mailbox_wrapper` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same 4 configurations as `lint_ghdl_synth_<config>`: `syn_default`, `syn_depth0`, `syn_depth2_8`, `syn_depth1` |
 
-The reference configuration of a testbench has a build-only base target and one target per scenario: one CI job per scenario, a failure is isolated. Every other configuration has one target that runs its whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
+The reference configuration of a testbench has a build-only base target (`_sim_mailbox_4_4`) and one target per scenario: one CI job per scenario, a failure is isolated. Every other configuration has one target that runs its whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-system-mailbox/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-system-mailbox/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_`: they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ### How to Run
 
@@ -319,14 +319,14 @@ make TARGETS_FILTER=^sim_mailbox_4_4 nonreg_sim
 To run a list of scenarios, build the testbench once, then run the list without recompiling, either with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
-make sim_mailbox_4_4             # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_mailbox_4_4 asylum:system:mailbox:1.1.0 --TESTS_LIST=fill,random,fill
+make _sim_mailbox_4_4            # build and elaboration (TESTS_LIST empty)
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_mailbox_4_4 asylum:system:mailbox:1.1.0 --TESTS_LIST=fill,random,fill
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_system_mailbox_1.1.0/sim_mailbox_4_4-ghdl
+cd build/asylum_system_mailbox_1.1.0/_sim_mailbox_4_4-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=fill,random -gFIFO0_DEPTH_TX=4 -gFIFO0_DEPTH_RX=4 -gFIFO1_DEPTH_TX=4 -gFIFO1_DEPTH_RX=4"
 ```
 
