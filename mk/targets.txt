@@ -1,3 +1,4 @@
+_sim_mailbox_4_4              : Simulation of sbi_mailbox (UVVM) - FIFO0 TX 4 / RX 4, FIFO1 TX 4 / RX 4 (PicoSoC configuration) - build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (scenarios of TESTS_LIST)
 default                       : Default Target
 lint_ghdl                     : Lint with GHDL (-Wall analysis and elaboration of sbi_mailbox_wrapper)
 lint_ghdl_synth_default       : Synthesis check of sbi_mailbox_wrapper, FIFO depths 4/4/4/4 (PicoSoC)
@@ -5,7 +6,6 @@ lint_ghdl_synth_depth0        : Synthesis check of sbi_mailbox_wrapper, FIFO dep
 lint_ghdl_synth_depth1        : Synthesis check of sbi_mailbox_wrapper, FIFO depths 1/1/1/0
 lint_ghdl_synth_depth2_8      : Synthesis check of sbi_mailbox_wrapper, FIFO depths 2/2/8/2
 sim_mailbox_2_8               : Simulation of sbi_mailbox (UVVM) - FIFO0 TX 2 / RX 2, FIFO1 TX 8 / RX 2, every scenario
-sim_mailbox_4_4               : Simulation of sbi_mailbox (UVVM) - FIFO0 TX 4 / RX 4, FIFO1 TX 4 / RX 4 (PicoSoC configuration), build only (scenarios of TESTS_LIST)
 sim_mailbox_4_4_async_reset   : Simulation of sbi_mailbox (UVVM) - FIFO depths 4/4/4/4, asynchronous reset of full channels
 sim_mailbox_4_4_fill          : Simulation of sbi_mailbox (UVVM) - FIFO depths 4/4/4/4, fill each channel, write in the full channel, read back in order, status after each access
 sim_mailbox_4_4_independent   : Simulation of sbi_mailbox (UVVM) - FIFO depths 4/4/4/4, fifo0 full while fifo1 is used, status of both
